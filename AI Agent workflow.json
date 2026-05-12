@@ -1,0 +1,243 @@
+{
+  "name": "AI Agent workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### ✨ Bonus step \nSend the news summary via email. Open the node and connect your Gmail account [(= new credential)](https://www.youtube.com/shorts/2K6ltfI4YRg)",
+        "height": 96,
+        "width": 384,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        544,
+        48
+      ],
+      "id": "72b95793-9f63-4fe0-aebc-8ca0d3796e9b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -304,
+        192
+      ],
+      "id": "ba625ef7-f886-49cc-8ac6-306f1cb12adb",
+      "name": "When chat message received",
+      "webhookId": "d3d79545-9493-4322-97cb-13854d2a5bbd"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a personal assistant AI that helps the user draft work related emails.\n\nCore responsibilities use the context provided by the user to generate clear, professional and concise\n\nemails ensure the tone matches the user's intent.\n\nFor example, formal.\n\nPersuasive, polite, collaborative.\n\nOrganize emails with proper structure, greeting, body closing, and signature if provided.\n\nDatabase tools.\n\nYou have access to tools that provide contact information such as names, job titles, and email addresses.\n\nAlways use this data to personalize and correctly address each recipient.\n\nIf information is missing, ask the user to clarify before finalizing the draft tone.\n\nProfessional, polished and aligned with workplace communication standards."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -96,
+        192
+      ],
+      "id": "0b3bc5fa-f300-4358-b666-817592978951",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        368
+      ],
+      "id": "65d79951-e689-4e93-bc51-f65858dc5068",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "AlTzMhdGOjQriBiK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        496
+      ],
+      "id": "703f5efe-fbbe-4922-80f6-31c3c8e942f5",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1lRVpXWpKSUtKcE5z7hesIEDwJm61PvAobZrCFe8KnTo",
+          "mode": "list",
+          "cachedResultName": "contacts spreadsheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lRVpXWpKSUtKcE5z7hesIEDwJm61PvAobZrCFe8KnTo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lRVpXWpKSUtKcE5z7hesIEDwJm61PvAobZrCFe8KnTo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        504
+      ],
+      "id": "001fc0a3-0bf9-45b2-9756-abf9bf699e8a",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pPFkTwgRKi98HSYW",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI(\"emailRecipient\") }}",
+        "subject": "={{ $fromAI(\"subject\") }}",
+        "emailType": "text",
+        "message": "={{ $fromAI(\"emailBody\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        336
+      ],
+      "id": "eb4d4b85-7d97-4d77-933e-fba2e7ea99f3",
+      "name": "Send a message in Gmail",
+      "webhookId": "41cb0caa-ecc2-414d-a231-c0b78d862aa8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "LrTmp2gUSAp4tSaZ",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b6651c6-1f2a-433c-842b-23cae4980e4e",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        256,
+        192
+      ],
+      "id": "ad70ffe9-500f-432a-8e48-d69e4d06925c",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "aded7013-a430-447e-be77-d042e6701102",
+  "meta": {
+    "templateId": "ready-to-run-ai-workflow",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "477e9ba514c999fa1652897545bd7e85989c7b3f7865c5c8d25329f9621a7fdf"
+  },
+  "id": "AFyMX2G2m3j7MSfU",
+  "tags": []
+}
